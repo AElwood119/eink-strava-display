@@ -2,6 +2,14 @@ from PIL import Image, ImageDraw, ImageFont
 from data_analysis import *
 import sys
 
+# TODO NEXT STEPS:
+# - Align rectangles with consistent padding (use PADDING = 20)
+# - Add internal padding for text inside boxes
+# - Refactor metrics spacing using block_spacing
+# - Add placeholder for plot area
+# - Consider adding 3rd metric (time or runs)
+
+
 ##
 activities = load_activities_file()
 running_stats = get_running_stats(activities=activities, numDays=7)
@@ -55,5 +63,6 @@ draw.rectangle((10, 20, 780, 80), outline=0)  # header
 draw.rectangle((10, 100, 320, 360), outline=0)  # metrics
 draw.rectangle((340, 100, 780, 360), outline=0)  # plot
 
+base_image.save("dashboard.png")
 
 base_image.show()
