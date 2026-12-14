@@ -65,8 +65,18 @@ def load_token(token_file):
     else:
         return token
 
-def save_token():
-    return
+def save_token(token_data, token_file):
+    temp_file = token_file + ".tmp"
+    try:
+        with open(temp_file, "w") as f:
+            json.dump(token_data, f, indent=2)
+            print("Successfully saved new token to temp file")
+        # Replace the old file
+        os.replace(temp_file, token_file)
+        return True
+    except (TypeError, OSError) as e:
+        print(f"Failed to save JSON: {e}")
+        return False
 
 if __name__ == "__main__":
     test_result = load_token("test_token_file.json")
