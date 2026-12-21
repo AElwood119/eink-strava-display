@@ -3,11 +3,14 @@ import requests
 import os
 import time
 
+# URL to request activity data from Strava API
+
+activity_request_url = "https://www.strava.com/api/v3/athlete/activities"
 
 def get_activities(access_token):
-    url = "https://www.strava.com/api/v3/athlete/activities"
+    
     headers = {"Authorization": f"Bearer {access_token}"}
-    response = requests.get(url=url, headers=headers)
+    response = requests.get(url=activity_request_url, headers=headers)
     if response.status_code == 200:
         print("RESPONSE: \n", response.json)
         # Successful response returns the json data.
@@ -29,23 +32,11 @@ def save_activities(activities):
     else:
         print("No activites availble to save.")
         return None
-
-
     
-    
-
-
-if __name__ == "__main__":
-    # Read access token from strava_tokens.json
-    with open("strava_tokens.json", "r") as tokens_file:
-        data = json.load(tokens_file)
-        most_recent_tokens = data[-1]
-    # activities = get_activities(access_token=access_token)
-    # if activities:
-    #     for activity in activities[:5]:  # just look at the first 5 for now
-    #         print(activity["type"])
-    #         # print(activity["name"], "-", activity["distance"], "meters")
-    # else:
-    #     print("Failed to fetch activities.")
-
-    # save_activities(activities)
+def get_latest_activity(access_token):
+    activities = get_activities(access_token)
+    if activities:
+        latest_activity = activities[0]
+        return latest_activity
+    else:
+        return None

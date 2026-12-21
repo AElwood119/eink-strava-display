@@ -18,6 +18,13 @@ if os.path.exists(token_file):
 
     # Request new data from API
     new_activities = get_activities(access_token)
+        
+    latest_activity = get_latest_activity(access_token)
+    if latest_activity:
+        print(latest_activity["start_date"])
+        print(latest_activity["distance"])
+        print(latest_activity["average_speed"])
+        
     
     # Save the activities    
     if save_activities(new_activities):
