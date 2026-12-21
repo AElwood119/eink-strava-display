@@ -8,3 +8,5 @@ json_parser.py
 dashboard.png
 test_token_file.json
 *.json
+strava_token.json
+__pycache__/

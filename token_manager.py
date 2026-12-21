@@ -2,6 +2,7 @@ import json
 import requests
 from dotenv import load_dotenv
 import os
+import time
 
 ### Read the .env file
 load_dotenv()
@@ -78,6 +79,53 @@ def save_token(token_data, token_file):
         print(f"Failed to save JSON: {e}")
         return False
 
+def get_valid_access_token(token_file):
+    """ This function decides whether a token renewal is necessary and 
+    performs the renewel if required. It takes token_file as an input, checks 
+    expiry of the token and renews if required. The new token is then saved to 
+    memory."""
+
+    
+    current_token_data = load_token(token_file)
+
+    if current_token_data:
+        expiry_time = current_token_data['expires_at']
+        refresh_token = current_token_data['refresh_token']
+        
+        # Check if it is valid
+        if is_token_expired(expiry_time):
+            print("Token expired. Refreshing...")
+            new_token_data = refresh_access_token(refresh_token)
+            # Save the new token data
+            
+            if new_token_data:
+                if save_token(new_token_data, token_file):
+                    print("New token saved to file!")
+                    return new_token_data["access_token"]
+                else:
+                    print("New token failed to save.")
+                    return None
+        else:
+            print("Token in date.")
+            return current_token_data["access_token"]
+    else:
+        print("Loaded token data is type 'None'")
+        return None       
+    
+
+def is_token_expired(expires_at):
+    current_time = time.time()
+    remaining_time_s = expires_at - current_time
+    # print(remaining_time_s)
+    if remaining_time_s <= 60:
+        return True
+    else:
+        return False
+
 if __name__ == "__main__":
     test_result = load_token("test_token_file.json")
     print(test_result)
+    
+    get_valid_access_token(token_file="strava_token.json")
+    
+    

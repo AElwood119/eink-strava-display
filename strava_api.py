@@ -19,21 +19,18 @@ def get_activities(access_token):
 
 def save_activities(activities):
     if activities:
-        activities = get_activities(access_token=access_token)
+        # activities = get_activities(access_token=access_token)
         with open("activity_responses.json", "w") as f:
-            json.dump(activities, f, indent=2)
+            try:
+                json.dump(activities, f, indent=2)
+                return True
+            except:
+                return None
     else:
         print("No activites availble to save.")
-    return
+        return None
 
-def is_token_expired(expires_at):
-    current_time = time.time()
-    remaining_time_s = expires_at - current_time
-    # print(remaining_time_s)
-    if remaining_time_s <= 60:
-        return True
-    else:
-        return False
+
     
     
 
@@ -43,16 +40,6 @@ if __name__ == "__main__":
     with open("strava_tokens.json", "r") as tokens_file:
         data = json.load(tokens_file)
         most_recent_tokens = data[-1]
-
-    access_token = most_recent_tokens["access_token"]
-    expires_at = most_recent_tokens["expires_at"]
-
-    print(is_token_expired(time.time()+3600))
-    print(is_token_expired(time.time()+120))
-    print(is_token_expired(time.time()+60))
-    print(is_token_expired(time.time()+30))
-    print(is_token_expired(time.time()))
-    print(is_token_expired(time.time()-300))
     # activities = get_activities(access_token=access_token)
     # if activities:
     #     for activity in activities[:5]:  # just look at the first 5 for now
