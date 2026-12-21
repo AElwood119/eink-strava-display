@@ -1,1 +1,31 @@
-print("hw")
+# Python libraries
+import os
+
+# Custom files
+import auth_app
+from token_manager import *
+from strava_api import *
+
+### Main Strava E-Ink Dashboard Script ###
+
+token_file = "strava_token.json"
+
+# First: Authenticate
+if os.path.exists(token_file):
+
+    # Get a valid access token
+    access_token = get_valid_access_token(token_file)
+
+    # Request new data from API
+    new_activities = get_activities(access_token)
+    
+    # Save the activities    
+    if save_activities(new_activities):
+        print("Activities Saved!")  
+    else:
+        print("Activites not saved!")
+else:
+    # Run the auth app to get the user to authorise connection.
+    print("No token file detected. User authorisation required!")
+    x=0
+    
