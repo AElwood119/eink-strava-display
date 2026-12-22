@@ -14,15 +14,15 @@ token_file = "strava_token.json"
 if os.path.exists(token_file):
     # Get a valid access token
     access_token = get_valid_access_token(token_file)
-    
-    if access_token:
+    if check_authentication(access_token=access_token):
+        print("Authentiction good!")
         new_activities = get_activities(access_token)
         latest_activity = get_latest_activity(new_activities)
         if latest_activity:
             print(latest_activity["start_date"])
             print(latest_activity["distance"])
             print(latest_activity["average_speed"])
-    
+            
     # Save the activities    
     if save_activities(new_activities):
         print("Activities Saved!")  

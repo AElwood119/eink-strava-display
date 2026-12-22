@@ -1,6 +1,6 @@
 ### Plan for the day:
-- [x] Write a new main script that will get authentication and then request new data.
-- [x] Check new data is correctly aquired.
-- [x] Commit working implementation.
-- [x] Mark Auto token refresh as complete.
-- [ ] Use the Strava API to pull your latest run and print date, distance, and pace to the terminal.
+- [x] API error handling - check authentication has succeeded before requesting activities
+- [x] Add request timeouts
+- [x] Handle connection failures
+- [x] Remove redundant API requests from ```get_latest_activity()``` and update ```main.py```
+- [ ] fix that a .pyc file keeps appearing in the git pipeline
