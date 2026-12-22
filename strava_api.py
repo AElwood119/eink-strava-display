@@ -33,10 +33,18 @@ def save_activities(activities):
         print("No activites availble to save.")
         return None
     
-def get_latest_activity(access_token):
-    activities = get_activities(access_token)
+def get_latest_activity(activities):
+    """Gets the latest activity in a dictionary of activities.
+
+    Args:
+        activities (list): list of all activities and their data
+
+    Returns:
+        latest_activity (dict): dictionary containing all the data associated with the latest activity in the activities list
+    """
     if activities:
         latest_activity = activities[0]
         return latest_activity
     else:
+        print("Activities not a list")
         return None
