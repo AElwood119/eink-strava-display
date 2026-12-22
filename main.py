@@ -9,6 +9,7 @@ from strava_api import *
 ### Main Strava E-Ink Dashboard Script ###
 
 token_file = "strava_token.json"
+activity_file = "activity_data.json"
 
 # First: Authenticate
 if os.path.exists(token_file):
@@ -24,7 +25,7 @@ if os.path.exists(token_file):
             print(latest_activity["average_speed"])
             
     # Save the activities    
-    if save_activities(new_activities):
+    if save_activities(new_activities, activity_file):
         print("Activities Saved!")  
     else:
         print("Activites not saved!")

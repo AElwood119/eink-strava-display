@@ -3,10 +3,14 @@ import requests
 import os
 import time
 
+from json_utils import validate_json_dict, validate_json_list
+
 # URL to request activity data from Strava API
 
 activity_request_url = "https://www.strava.com/api/v3/athlete/activities"
 athlete_url = "https://www.strava.com/api/v3/athlete"
+
+required_activity_keys = ["id", "start_date"]
 
 def get_activities(access_token):
     
@@ -21,18 +25,60 @@ def get_activities(access_token):
         return None
 
 
-def save_activities(activities):
+def save_activities(activities, activity_file):
     if activities:
-        # activities = get_activities(access_token=access_token)
-        with open("activity_responses.json", "w") as f:
-            try:
-                json.dump(activities, f, indent=2)
-                return True
-            except:
-                return None
+        # Load the old activities
+        try:
+            with open(activity_file, "r") as f:
+                old_activities = json.load(f)
+
+            if validate_json_list(old_activities, required_activity_keys) == None:
+                return False
+        except FileNotFoundError:
+            old_activities = []
+
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"Failed to load existing activities: {e}")
+            return False
+        
+        # Get unique activity IDs from old data
+        old_IDs = {activity["id"] for activity in old_activities}
+                
+        # Compare
+        unique_activities = [activity for activity 
+                             in activities 
+                             if activity["id"] not in old_IDs]
+
+        if not unique_activities:
+            print("No new activities to save.")
+            return True
+        
+        # Variable of all activities
+        all_activities = unique_activities + old_activities
+        
+        # Sort to ensure reverse chronological order
+        all_activities.sort(
+            key=lambda activity: activity["start_date"],
+            reverse=True
+            )
+        
+        # Create temp file name
+        temp_filename = activity_file + ".tmp"
+        try:
+            with open(temp_filename, "w") as f:
+                # Write new activity data to the temp file
+                json.dump(all_activities, f, indent=2)
+            # Atomic file replacement
+            os.replace(temp_filename, activity_file)
+            print("Successfully saved activity data")
+            return True
+        except (TypeError, OSError) as e:
+            print(f"Failed to save activities to JSON: {e}")
+            return False
+                
     else:
         print("No activites availble to save.")
-        return None
+        return False
     
 def get_latest_activity(activities):
     """Gets the latest activity in a dictionary of activities.

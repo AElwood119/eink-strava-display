@@ -3,6 +3,7 @@ import requests
 from dotenv import load_dotenv
 import os
 import time
+from json_utils import validate_json_dict
 
 ### Read the .env file
 load_dotenv()
@@ -53,18 +54,7 @@ def load_token(token_file):
     except json.JSONDecodeError:
         print("Token file corrupt or incomplete.")
         return None       
-    
-    if not token:
-        print("Token file is empty.")
-        return None
-    elif not isinstance(token, dict):
-        print("Token file is not a dictionary.")
-        return None
-    elif not all(key in token for key in required_keys):
-        print("Token file is missing a required information.")
-        return None
-    else:
-        return token
+    return validate_json_dict(token, required_keys=required_keys)
 
 def save_token(token_data, token_file):
     temp_file = token_file + ".tmp"
@@ -114,18 +104,5 @@ def get_valid_access_token(token_file):
     
 
 def is_token_expired(expires_at):
-    current_time = time.time()
-    remaining_time_s = expires_at - current_time
-    # print(remaining_time_s)
-    if remaining_time_s <= 60:
-        return True
-    else:
-        return False
-
-if __name__ == "__main__":
-    test_result = load_token("test_token_file.json")
-    print(test_result)
-    
-    get_valid_access_token(token_file="strava_token.json")
-    
-    
+    remaining_time_s = expires_at - time.time()
+    return remaining_time_s <= 60    
