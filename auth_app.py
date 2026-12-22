@@ -4,6 +4,10 @@ from dotenv import load_dotenv
 import os
 import json
 
+from token_manager import load_token, save_token
+
+token_file = "strava_token.json"
+
 # Load .env file
 load_dotenv()
 
@@ -45,20 +49,11 @@ def authorised():
     )
 
     new_token_data = tokenReqResponse.json()
-
-    # Load existing tokens or start a new list
-    if os.path.exists("strava_tokens.json"):
-        with open("strava_tokens.json", "r") as f:
-            all_tokens = json.load(f)
-    else:
-        all_tokens = []
-
-    # Append new token
-    all_tokens.append(new_token_data)
-
-    # Write entire list back
-    with open("strava_tokens.json", "w") as f:
-        json.dump(all_tokens, f, indent=2)
+    
+    if new_token_data:
+        if save_token(new_token_data, token_file):
+            print("New token saved to file!")
+            return new_token_data["access_token"]
 
     return f"Access Code: {ACCESS_CODE}"
     
